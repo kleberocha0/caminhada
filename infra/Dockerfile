@@ -9,14 +9,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential libpq-dev curl \
  && rm -rf /var/lib/apt/lists/*
 
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
 COPY backend/pyproject.toml ./
-RUN pip install --upgrade pip && pip install --prefix=/install .
+RUN pip install --upgrade pip && pip install .
 
 COPY backend/ ./
 
 # ---- runtime ----
 FROM python:3.12-slim AS runtime
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/install/bin:$PATH"
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/opt/venv/bin:$PATH"
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -24,7 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd -r app && useradd -r -g app -d /app app
 
-COPY --from=builder /install /install
+COPY --from=builder /opt/venv /opt/venv
 COPY --from=builder /app /app
 RUN chown -R app:app /app
 USER app
