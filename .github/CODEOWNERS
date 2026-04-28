@@ -1,0 +1,8 @@
+# Donos por área (revisão obrigatória de PR)
+
+* @kr-owner
+
+/backend/                @kr-owner
+/infra/                  @kr-owner
+/docs/adr/               @kr-owner
+SECURITY.md              @kr-owner
